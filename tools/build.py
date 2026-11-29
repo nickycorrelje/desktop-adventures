@@ -52,6 +52,9 @@ TO_MOBILE = ('<script>(function(){var q=location.search,s=window.localStorage;'
              'var f=location.pathname.split("/").pop()||"index.html";'
              'location.replace("mobile.html?p="+encodeURIComponent(f+q.replace(/[?&](desktop|mobile)\\b/g,"").replace(/^&/,"?")+location.hash))})()</script>')
 
+# The favicon: my pixel head (made by tools/make-favicon.py from assets/head.png).
+FAVICON = '<link rel="icon" href="favicon.ico" sizes="any"><link rel="icon" type="image/png" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">'
+
 def page(title, body, world=None):
     wd = f'<script type="application/json" id="world-data">{json.dumps(world)}</script>\n' if world else ''
     scripts = wd + '<script src="js/game.js"></script>\n<script src="js/config.js"></script>\n<script src="js/home.js"></script>\n<script src="js/tip.js"></script>\n<script src="js/router.js"></script>'
@@ -64,6 +67,7 @@ def page(title, body, world=None):
 <title>{html.escape(title)} – Nicky's Desktop Adventures</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Catamaran:wght@400;600;700;800&display=swap" rel="stylesheet">
+{FAVICON}
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>
@@ -120,6 +124,11 @@ def window(title, active, stage, aside, fit=False, view='world'):
 
 def pill(text, href, left, top, cls=''):
     return f'<a class="pill {cls}" href="{href}" style="left:{left}%;top:{top}%">{text}</a>'
+def soon(left, top):
+    """A building that is not open yet: a dashed label instead of a door."""
+    return f'<span class="pill soon" style="left:{left}%;top:{top}%">Opening soon</span>'
+# Rooms that are closed for now: no door on the map, and their case pages do not link into the game.
+CLOSED = {'room-case.html', 'room-adidas.html', 'room-swifty.html', 'room-pledge.html'}
 def sign(text, left, top, color='#fff'):
     return f'<span class="sign" style="left:{left}%;top:{top}%;color:{color}">{text}</span>'
 
@@ -149,12 +158,14 @@ start_stage = stage('world-start.png',
   sign('KLIMHAL', 19.4, 34.2) + pill('Enter →', 'room-klimhal.html', 24, 55.8) + pill('Enter →', 'room-home.html', 69.1, 58)
   + '<span class="pill soon" style="left:87.2%;top:61%;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-style:solid">Utrecht based</span>'
   + pill('Go to work ↓', 'work.html?from=utrecht', 50, 88)
+  # The red dog peeks out of a window of my house now and then, first bottom left, then top right (.peek in site.css).
+  + '<div class="peek p1" aria-hidden="true"><i></i></div><div class="peek p2" aria-hidden="true"><i></i></div>'
   + '<div class="bubble" id="bubble">' + tx('bubble.utrecht', 'Hi, I\'m Nicky! Walk into my home or the climbing hall to get to know me. Or cross the bridge to see my work.') + '</div>')
 start_aside = '''<aside class="aside" aria-label="Places">
 <div class="aside-head"><h2>Places</h2></div>
-''' + pcard('Home', 'Enter', 'A canal house with records, a guitar, a sewing machine, two pets and a lot of plants. Walk in to get to know me.', 'room-home.html', True) \
-    + pcard('Klimhal', 'Enter', 'Chalk, crash mats and friends. Walk in to meet them.', 'room-klimhal.html') \
-    + pcard('Utrecht based', '', 'The reason this part of the map is Utrecht.') \
+''' + pcard('Home', 'Enter', tx('place.home', 'Check out my cosy home and get to know me better.'), 'room-home.html', True) \
+    + pcard('Climbing gym', 'Enter', tx('place.klimhal', 'The place I go to most in my free time. Go in and meet a few of my climbing buddies.'), 'room-klimhal.html') \
+    + pcard('Utrecht based', '', tx('place.utrecht', 'The city I have called home for over 10 years already.')) \
     + pcard('Go to work', '', 'The bridge at the bottom leads across the canal to my work.', 'work.html?from=utrecht') \
     + '<span class="hint">Walk with the arrow keys or W A S D. Doors lead inside.</span></aside>'
 open('../index.html', 'w').write(page('Utrecht', window('Get to know me', 'About', start_stage, start_aside), START))
@@ -166,12 +177,12 @@ WORK = dict(
             'swifty': [194, 206, 'down'], 'ikea': [252, 124, 'down'], 'pledge': [43, 102, 'down']},
     solid=[[10, 66, 90, 46], [218, 66, 92, 68], [30, 172, 52, 42], [88, 174, 46, 40], [184, 174, 44, 40], [0, 34, 146, 22], [176, 34, 144, 22]]
           + [[tx + 2, ty + 6, 9, 10] for tx, ty in [(110,76),(122,118),(190,80),(196,122),(4,126),(8,176),(250,178),(290,182),(236,194),(300,126),(8,252),(60,256),(110,258),(206,256),(262,256),(298,252),(4,6),(60,8),(100,10),(200,8),(240,6),(290,12),(30,16)]],
-    doors=[[46, 214, 20, 10, 'room-case.html'], [101, 214, 20, 10, 'room-adidas.html'], [196, 214, 20, 10, 'room-swifty.html'],
-           [254, 134, 20, 10, 'room-ikea.html'], [45, 112, 20, 10, 'room-pledge.html'], [146, 30, 30, 14, 'index.html?from=work']],
+    # McLaren, adidas, Swifty and the Climate Pledge are closed for now (CLOSED below): no door, "Opening soon" on the map.
+    doors=[[254, 134, 20, 10, 'room-ikea.html'], [146, 30, 30, 14, 'index.html?from=work']],
 )
 work_inner = (sign('MCLAREN', 17.5, 61.5, '#2b2433') + sign('ADIDAS', 34.7, 62.2) + sign('SWIFTY', 64.4, 62.2) + sign('IKEA', 82.5, 29.5, '#0058a3') + sign('CLIMATE PLEDGE ARENA', 17.2, 32.3)
-  + pill('Enter →', 'room-case.html', 17.5, 75) + pill('Enter →', 'room-adidas.html', 34.7, 75) + pill('Enter →', 'room-swifty.html', 64.4, 75)
-  + pill('Enter →', 'room-ikea.html', 82.5, 48.1) + pill('Enter →', 'room-pledge.html', 17.2, 40.6)
+  + soon(17.5, 75) + soon(34.7, 75) + soon(64.4, 75)
+  + pill('Enter →', 'room-ikea.html', 82.5, 48.1) + soon(17.2, 40.6)
   + '<a class="sign-link" href="index.html?from=work" aria-label="To Utrecht" style="left:59%;top:19.5%"><span class="plate">Utrecht <span>↑</span></span><span class="post"></span></a>'
   + '<span class="flag" style="left:70.3%;top:18.1%"></span><span class="flag" style="left:95.3%;top:18.1%"></span>'
   + '<div class="bubble" id="bubble">' + tx('bubble.work', 'My work from the last couple of years. Walk into a building!') + '</div>')
@@ -193,8 +204,9 @@ def hot(key, label, left, top, on=False):
     return (f'<button class="hot{" on" if on else ""}" type="button" data-item="{key}" aria-label="{label}" style="left:{left}%;top:{top}%">'
             f'<span class="ring"></span><span class="dot"></span><span class="lab">{label}</span></button>')
 
-SPIN = ('<div class="spin" id="spin" hidden><img src="assets/icon-vinyl.png" alt="">'
-        '<span><small id="spin-label">Now spinning</small><strong id="spin-text">…</strong></span></div>')
+# Now spinning: a fixed record in the Records card (no live last.fm feed). Excel ID home.spinning.
+SPIN = ('<div class="spin on" id="spin"><img src="assets/icon-vinyl.png" alt="">'
+        '<span><small>Now spinning</small><strong>' + tx('home.spinning', 'Hayley Williams – Love Me Different') + '</strong></span></div>')
 
 def room(items, title, kind, world, img, alt, stage_extra, bubble, aside_title, back, extras=None, hotspot_first_green=True):
     extras = extras or {}
@@ -215,23 +227,24 @@ HOME = dict(
     doors=[[132, 214, 56, 10, 'index.html?from=home']],
 )
 home_items = [  # key, label, icon, hotspot (left, top), text
- ('records', 'Records', 'vinyl', (47.8, 29.0), 'I own a (very) small vinyl collection. [ADD: what is on the turntable now.]'),
+ ('records', 'Records', 'vinyl', (47.8, 29.0), 'I own a (very) small vinyl collection.'),
  ('guitar', 'Guitar', 'guitar', (33.1, 41.1), '[WRITE 1–2 SENTENCES: the guitar.]'),
  ('camera', 'Camera', 'camera', (60.9, 10.7), '[WRITE 1–2 SENTENCES: the film camera.]'),
  ('sewing', 'Sewing machine', 'spool', (82.5, 30.4), '[WRITE 1–2 SENTENCES: the sewing machine.]'),
  ('plants', 'Plants', 'plant', (87.5, 87.1), '[WRITE 1–2 SENTENCES: the plants.]'),
- ('cat', 'Black cat', 'cat', (21.2, 76.8), '[WRITE 1–2 SENTENCES: the cat.]'),
+ ('cat', 'Mojo', 'cat', (21.2, 76.8), 'Mojo, aka Mojo Beggins, my pre-loved senior cat.'),
  ('dog', 'Red dog', 'dog', (59.1, 79.5), '[WRITE 1–2 SENTENCES: the dog.]'),
  ('utrecht', 'Utrecht', 'dom', (19.4, 28.6), '[WRITE 1–2 SENTENCES: why Utrecht.]'),
- ('mum', 'Mum & me', 'frame', (70.6, 22.8), '[WRITE 1–2 SENTENCES: the photo.]'),
+ ('mum', 'Mum &amp; dad', 'frame', (70.6, 22.8), 'When I was a little girl, Sinterklaas gave me a Greenpeace t-shirt. It showed a school of fish, with one little fish swimming the other way. '
+                                                  'The text above it said “Against the stream”, which fits me quite literally.'),
  ('boyfriend', 'Boyfriend', 'boyfriend', (15.6, 67.0), '[WRITE 1–2 SENTENCES: your boyfriend.]'),
 ]
 home_anim = ('<div class="anim cat cat-w" aria-hidden="true"></div><div class="anim cat cat-j" aria-hidden="true"></div><div class="anim dog" aria-hidden="true"></div><div class="anim vinyl" id="vinyl" aria-hidden="true"></div>'
              '<span class="note n1" aria-hidden="true">♪</span><span class="note n2" aria-hidden="true">♫</span>')
 home_items = [(k, l, ic, hs, tx('home.' + k, t)) for k, l, ic, hs, t in home_items]
 home_body = room(home_items, 'Home sweet home · Utrecht', 'home', HOME, 'world-home.png',
-  'Pixel-art living room: a window with the Dom tower, a guitar, a record player, a film camera, a big framed photo of my mum and me, a sofa with my boyfriend and the black cat, a sewing machine, lots of plants and the red dog on the rug.',
-  home_anim, tx('bubble.home', 'Hi! By day I\'m a Sr. Product UX Designer at IKEA. Alongside that I\'m studying climate psychology and behaviour. Click the green dots to get to know me better.'),
+  'Pixel-art living room: a window with the Dom tower, a guitar, a record player, a film camera, a big framed painting of my mum and dad, a sofa with my boyfriend and Mojo, my black cat, a sewing machine, lots of plants and the red dog on the rug.',
+  home_anim, tx('bubble.home', 'Welcome to my home! Click on the dots to get to know me better.'),
   'About me', pill('↓ Out to the street', 'index.html?from=home', 50, 91.5), extras={'records': SPIN})
 open('../room-home.html', 'w').write(page('Home', home_body, HOME))
 
@@ -247,17 +260,16 @@ KLIM = dict(
 klim_items = [
  ('routes', 'Routes', 'routes', (87.5, 48.2), '[WRITE 1–2 SENTENCES: what you like about climbing.]'),
  ('friend', 'Friend', 'friend', (68.4, 58.5), '[WRITE 1–2 SENTENCES: who you climb with.]'),
- ('climbers', 'Climbing buddies', 'climbers', (40.6, 37.1), '[WRITE 1–2 SENTENCES: the two friends on the green route, who climbs and who belays.]'),
+ ('climbers', 'Climbing buddies', 'climbers', (40.6, 37.1), '“Hiiiii Nicklesssss!”'),
  ('gear', 'Gear', 'sneaker', (16.2, 79.0), '[WRITE 1–2 SENTENCES: shoes, harness, the bag.]'),
- ('chalk', 'Chalk', 'chalk', (72.8, 88.8), '[WRITE 1–2 SENTENCES: the chalk, the ritual.]'),
- ('outdoors', 'Outdoors', 'outdoors', (8.4, 47.8), '[WRITE 1–2 SENTENCES: climbing and being outside.]'),
+ ('outdoors', 'Outdoors', 'outdoors', (8.4, 47.8), 'Whenever I can, I go to the mountains. I love sleeping in a tent (or a van), hiking, and I have gone climbing on real rock a few times now.'),
 ]
 klim_items = [(k, l, ic, hs, tx('klimhal.' + k, t)) for k, l, ic, hs, t in klim_items]
-klim_body = room(klim_items, 'Klimhal', 'klimhal', KLIM, 'world-klimhal.png',
+klim_body = room(klim_items, 'Climbing gym', 'klimhal', KLIM, 'world-klimhal.png',
   'Pixel-art climbing hall: a wall with coloured holds and volumes, an outdoors poster, a climber in a pink shirt on the green route with her belayer below, my friend with a ponytail at the foot of the wall, a table with climbing shoes, a chalk bucket and a big plant on the blue mats.',
   '', tx('bubble.klimhal', 'Welcome to the climbing hall! This is where I switch off. Click the green dots to see what I get up to here.'),
   'Off the clock', pill('↓ Out to the street', 'index.html?from=klimhal', 50, 91.5))
-open('../room-klimhal.html', 'w').write(page('Klimhal', klim_body, KLIM))
+open('../room-klimhal.html', 'w').write(page('Climbing gym', klim_body, KLIM))
 
 # ---------------------------------------------------------------- Case rooms (work)
 # Each case room: the art from the design system (Nicky removed), a quest log in the side panel and one green
@@ -416,7 +428,7 @@ def intro(title, text):
 about_rows = ''.join(
     f'<div class="row item"><span class="ico" style="background:{TINTS[i % 4]}"><img src="assets/icon-{ic}.png" alt=""></span>'
     f'<span class="txt"><strong>{l}</strong><span>{t}</span></span></div>' for i, (k, l, ic, hs, t) in enumerate(home_items))
-klim_row = (f'<div class="row place"><span class="name"><strong>Climbing at the Klimhal</strong><span>Utrecht</span></span>'
+klim_row = (f'<div class="row place"><span class="name"><strong>Climbing at the climbing gym</strong><span>Utrecht</span></span>'
             f'<span class="line">{tx("list.klimhal", "[WRITE 1–2 SENTENCES: what you like about climbing, and who you climb with.]")}</span>'
             f'<span class="tags">{"".join(tag(l, "var(--peach)") for k, l, ic, hs, t in klim_items)}</span></div>')
 about_body = (intro(tx('list.about.title', 'Off the clock'),
@@ -476,7 +488,8 @@ for i, (cid, pr, group) in enumerate(LIST_CASES):
                f'<header class="case-head">{kicker}<h1>{pr["name"]}</h1><p class="case-lead">{pr["line"]}</p>'
                f'<div class="case-tags">{"".join(tag(t) for t in pr["tags"])}</div><dl class="case-meta">{meta}</dl></header>'
                f'<div class="case-body">{body}</div>'
-               f'<a class="btn case-room" href="{pr["room"]}">Explore this room in the game →</a>{pager}</article>')
+               + ('<span class="case-room soon">This room opens soon</span>' if pr['room'] in CLOSED else
+                  f'<a class="btn case-room" href="{pr["room"]}">Explore this room in the game →</a>') + f'{pager}</article>')
     name_plain = re.sub(r'<[^>]+>', '', html.unescape(pr['name']))
     open(f'../case-{cid}.html', 'w').write(page(name_plain, window(f'{name_plain} · list view', 'Work', article, '', view='list')))
 
@@ -553,6 +566,7 @@ def project_page():
 <title>About this project – Nicky's Desktop Adventures</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Catamaran:wght@400;600;700;800&display=swap" rel="stylesheet">
+{FAVICON}
 <link rel="stylesheet" href="css/site.css">
 </head>
 <body>

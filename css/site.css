@@ -68,6 +68,7 @@ h1.headline{margin:0;max-width:960px;font-size:52px;line-height:1.12;font-weight
 .case-sec h2{margin:0 0 6px;font-size:22px;font-weight:800}
 .case-sec p{margin:0;font-size:17px;line-height:1.6;color:var(--ink-2);white-space:pre-line}
 .case-room{align-self:flex-start}
+.case-room.soon{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border:2px dashed var(--ink-3);border-radius:999px;color:var(--ink-3);font-weight:800;font-size:16px}
 .case-pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:20px;border-top:2.5px solid var(--ink)}
 .case-pager .row{flex-direction:column;gap:2px}
 .case-pager .row.next{text-align:right}
@@ -117,6 +118,7 @@ a.row:hover .go{translate:4px 0;color:var(--green)}
 .pill:hover{translate:0 -2px;background:var(--green);box-shadow:0 3px 0 var(--ink)}
 .pill:active{translate:0 1px;background:var(--green-dark);box-shadow:none}
 .pill.soon{background:var(--cream);color:var(--ink-3);border:2px dashed var(--ink-3)}
+.pill.soon:hover,.pill.soon:active{translate:none;background:var(--cream);box-shadow:none;cursor:default}
 .sign-link{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;line-height:1;z-index:2}
 .sign-link .plate{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--sign-blue);color:#fff;border:2px solid #fff;border-radius:6px;box-shadow:0 0 0 2.5px var(--sign-blue),3px 3px 0 2.5px var(--ink);font-weight:800;font-size:14px;letter-spacing:.04em;text-transform:uppercase}
 .sign-link .post{width:6px;height:34px;background:#8a8fa0;border:2px solid var(--ink);border-top:0}
@@ -354,3 +356,20 @@ a.card:active{translate:0 1px;box-shadow:none}
 .ap-acts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
 .ap-acts li{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:2px solid var(--ink);border-radius:999px;background:var(--green-tint);font-size:16px;font-weight:700}
 @media (max-width:640px){.ap-head h1{font-size:36px}.ap-lead{font-size:19px}.ap-cv{grid-template-columns:1fr}.ap-when{width:84px}}
+
+/* Utrecht: the red dog peeks out of a window of my house (assets/anim-peek.png, made by tools/make-peek.py).
+   Each .peek is the glass of one window (9 x 12 art px): bottom left at (203, 99), top right at (231, 81).
+   The head rises in pixel steps, looks the other way, and ducks again. 16 s, the two windows take turns. */
+.peek{position:absolute;width:2.8125%;height:5.357%;overflow:hidden;z-index:1;pointer-events:none}
+.peek.p1{left:63.4375%;top:44.196%}
+.peek.p2{left:72.1875%;top:36.161%}
+.peek::after{content:"";position:absolute;top:0;bottom:0;left:44.444%;width:11.111%;background:#fff}   /* the window's white middle bar stays in front */
+.peek i{position:absolute;left:0;bottom:0;width:100%;height:83.333%;background:url(../assets/anim-peek.png?v=a045ac0b) 0 0/100% 100% no-repeat;image-rendering:pixelated;transform:translateY(100%);animation:peek 16s linear infinite}
+.peek.p2 i{animation-delay:8s}
+@keyframes peek{
+  0%,8%{transform:translateY(100%);animation-timing-function:steps(5,end)}
+  11%,17%{transform:translateY(0)}
+  17.1%,23%{transform:translateY(0) scaleX(-1);animation-timing-function:steps(5,end)}
+  26%,100%{transform:translateY(100%) scaleX(-1)}
+}
+@media (prefers-reduced-motion:reduce){.peek{display:none}}

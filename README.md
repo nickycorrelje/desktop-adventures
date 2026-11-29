@@ -35,3 +35,6 @@ Drag the folder onto Netlify Drop, or connect the GitHub repo to Netlify, Vercel
 - `tools/teksten.xlsx` overrides texts: every filled-in "Jouw tekst" (column F) replaces the text with the same ID (column A) on the next build. No extra packages needed. Save the sheet, then run the build.
 - The build also stamps every image, stylesheet and script with `?v=<content hash>` (in the HTML and in `css/site.css`), so a changed file always loads fresh. Run the build after changing an image, CSS or JS file.
 - `tools/` the scripts that drew the art and wrote the pages (optional, needs Python and Pillow).
+- `tools/paint-mum-dad.py` paints the right-hand figure in the living-room painting as my dad (in `world-home.png` and `icon-frame.png`). `tools/make-peek.py` cuts the dog's head for the dog peeking out of the window in Utrecht (`assets/anim-peek.png`). Both use `tools/pngio.py`, no Pillow needed.
+- McLaren, adidas, Swifty and the Climate Pledge are closed for now: "Opening soon" on the work map and no door. To open one again, take it out of `CLOSED` in `tools/build.py`, put its door back in the `WORK` doors and swap its `soon(…)` for a `pill('Enter →', …)`.
+- `favicon.ico`, `assets/favicon-32.png` and `apple-touch-icon.png` are my pixel head, made by `tools/make-favicon.py` from `assets/head.png` (no Pillow needed). Run it again after changing the head.

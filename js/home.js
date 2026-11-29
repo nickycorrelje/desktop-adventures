@@ -62,37 +62,10 @@ window.Home = (function () {
     nowSpinning();
   }
 
-  /* Now spinning: last.fm "currently playing", shown inside the Records card and only while something plays.
-     Settings live in js/config.js. */
+  /* Now spinning: the Records card shows a fixed record, so the record player always plays (notes float up). */
   function nowSpinning() {
-    var box = document.getElementById('spin'); if (!box) return;
-    var label = document.getElementById('spin-label'), text = document.getElementById('spin-text');
-    var vinyl = document.getElementById('vinyl'), stage = document.getElementById('stage');
-    var cfg = (window.SITE && window.SITE.lastfm) || {};
-    function show(state, l, t) {
-      label.textContent = l; text.textContent = t;
-      var on = state === 'playing';
-      box.hidden = state === 'idle';                    // nothing playing: no block at all
-      box.classList.toggle('on', on);
-      if (stage) stage.classList.toggle('playing', on);
-      if (vinyl) vinyl.classList.toggle('paused', state === 'idle');   // the record only stands still when we know nothing plays
-    }
-    if (!cfg.user || !cfg.key) { show('unset', 'Now spinning', '[ADD: last.fm username and API key in js/config.js]'); return; }
-    var dead = false;
-    function load() {
-      var url = 'https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&limit=1&format=json&user=' +
-        encodeURIComponent(cfg.user) + '&api_key=' + encodeURIComponent(cfg.key);
-      fetch(url).then(function (r) { return r.json(); }).then(function (j) {
-        if (dead) return;
-        var tr = j && j.recenttracks && j.recenttracks.track; if (tr && tr.length) tr = tr[0];
-        if (tr && tr.name && tr['@attr'] && tr['@attr'].nowplaying === 'true') {
-          show('playing', 'Now spinning', (tr.artist && (tr.artist['#text'] || tr.artist.name) || '') + ' – ' + tr.name);
-        } else show('idle');
-      }).catch(function () { if (!dead) show('idle'); });
-    }
-    load();
-    timer = setInterval(function () { if (!document.hidden) load(); }, 30000);
-    stopFns.push(function () { dead = true; });
+    var stage = document.getElementById('stage');
+    if (document.getElementById('spin') && stage) stage.classList.add('playing');
   }
   var stopFns = [];
 
