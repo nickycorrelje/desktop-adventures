@@ -235,8 +235,8 @@ home_items = [  # key, label, icon, hotspot (left, top), text
  ('cat', 'Mojo', 'cat', (21.2, 76.8), 'Mojo, aka Mojo Beggins, my pre-loved senior cat.'),
  ('dog', 'Red dog', 'dog', (59.1, 79.5), '[WRITE 1–2 SENTENCES: the dog.]'),
  ('utrecht', 'Utrecht', 'dom', (19.4, 28.6), '[WRITE 1–2 SENTENCES: why Utrecht.]'),
- ('mum', 'Mum &amp; dad', 'frame', (70.6, 22.8), 'When I was a little girl, Sinterklaas gave me a Greenpeace t-shirt. It showed a school of fish, with one little fish swimming the other way. '
-                                                  'The text above it said “Against the stream”, which fits me quite literally.'),
+ ('mum', 'Mum &amp; dad', 'frame', (70.6, 22.8), '“As a little girl, Nicky got a Greenpeace t-shirt from Sinterklaas. It showed a school of fish, with one little fish swimming the other way. '
+                                                  'The text above it said ‘Against the stream’. That fits Nicky quite literally.” – Mum &amp; dad'),
  ('boyfriend', 'Boyfriend', 'boyfriend', (15.6, 67.0), '[WRITE 1–2 SENTENCES: your boyfriend.]'),
 ]
 home_anim = ('<div class="anim cat cat-w" aria-hidden="true"></div><div class="anim cat cat-j" aria-hidden="true"></div><div class="anim dog" aria-hidden="true"></div><div class="anim vinyl" id="vinyl" aria-hidden="true"></div>'
