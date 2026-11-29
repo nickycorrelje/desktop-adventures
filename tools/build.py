@@ -298,7 +298,12 @@ CASES = {
                   ('Membership space', '[WRITE 1 SENTENCE about the membership space.]', ['Product design'], 'avatar-ikea-membership.png')])],
     # The colleague by the plant stands on her own: she has her own dot, and her quote is about me, not about one case.
     # Excel IDs colleague.ikea.quote and colleague.ikea.name.
-    lone=dict(avatar='avatar-ikea-plant.png', hot=(18.1, 87.0), quote='[WRITE: what this colleague says about you]', quote_name=QUOTE_NAME),
+    lone=dict(avatar='avatar-ikea-plant.png', hot=(18.1, 87.0),
+              quote='You have strong convictions and you stand by what you truly believe to be true. And you generally arrive at those convictions '
+                    'by exploring all avenues. Therefore when you share them, you have context and evidence and have already considered potential flaws. '
+                    'So not just arbitrary opinions. The thing that I admire the most here is that even with these beliefs, you still have the capacity '
+                    'to let new insights in and allow them to influence you when it shows promise and other possibilities.',
+              quote_name='Sr. Content Designer'),
     # Collections (the display in the middle) moved 12 art px to the right; the shopper by it stands where the
     # man in the orange shirt stood, he now sits in the membership corner. The shelf with lamps and the plant are gone.
     # One dot per case, in the order of projects: the sofa, Collections (the display), the membership corner.
@@ -339,6 +344,12 @@ CASES = {
                       [236, 199, 31, 14]],
                doors=[[134, 214, 54, 10, 'work.html?from=swifty']])),
 }
+
+# A colleague's quote on the second IKEA case (Collections). Excel IDs case.ikea2.quote and case.ikea2.quote_name.
+CASES['ikea']['projects'][1].update(
+    quote='One of your real strengths is making the intangible tangible and the complex easier to understand. You immerse yourself in a problem, '
+          'make sense of it, frame it clearly, and help us see possible solutions. Your persistence and willingness to challenge the status quo are also real strengths.',
+    quote_name='Sr. Product UX Designer at IKEA')
 
 def project_texts(key, c):
     """The quest logs of a room: one per project, with the Excel texts applied. IDs: case.<room>.* or case.<room><n>.*"""
