@@ -150,15 +150,24 @@ body.m-body{overflow:hidden}
     if (file === 'mobile.html') file = 'index.html';
     if (file === 'about.html') file = 'index.html';
     if (file === 'project.html') file = 'work.html';
-    fetch(file, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (html) {
+    // Loading the page and drawing it fail differently: only a failed load means the site is not served over http
+    // (opened straight from disk). A drawing error is a bug in this file: say so, and log it to the console.
+    fetch(file, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : null; }, function () { return null; }).then(function (html) {
+      fade.classList.remove('on');
+      if (html === null || html === undefined) {
+        screen.innerHTML = location.protocol === 'file:'
+          ? '<p class="m-err">This prototype loads the real pages, so it needs the site served over http:<br><code>python3 -m http.server 8000</code><br>then open http://localhost:8000/mobile.html</p>'
+          : '<p class="m-err">This page could not be loaded. Check your connection and try again.</p>';
+        return;
+      }
       var doc = new DOMParser().parseFromString(html, 'text/html');
       var key = file + u.search + u.hash;
       if (push !== false) history.pushState({ p: key }, '', '?p=' + encodeURIComponent(key));
       render(file, u, doc);
+    }).catch(function (e) {
       fade.classList.remove('on');
-    }).catch(function () {
-      fade.classList.remove('on');
-      screen.innerHTML = '<p class="m-err">This prototype loads the real pages, so it needs the site served over http:<br><code>python3 -m http.server 8000</code><br>then open http://localhost:8000/mobile.html</p>';
+      if (window.console) console.error(e);
+      screen.innerHTML = '<p class="m-err">Something went wrong showing this page. <a href="' + file + '?desktop">Open the desktop version</a> instead.</p>';
     });
   }
   function leave(url) { stopGame(); fade.classList.add('on'); setTimeout(function () { go(url); }, 170); }
@@ -506,34 +515,9 @@ body.m-body{overflow:hidden}
   }
   function stopGame() { if (game) game.stop(); game = null; stopSpin(); }
 
-  /* Now spinning (Home, Records): last.fm "currently playing", the same as js/home.js on the desktop.
-     Settings (username, API key) live in js/config.js. */
-  var spinTimer = 0, spinRun = null;
-  function stopSpin() { clearInterval(spinTimer); spinTimer = 0; if (spinRun) spinRun.dead = true; spinRun = null; }
-  function nowSpinning(world) {
-    var box = screen.querySelector('#spin'), label = screen.querySelector('#spin-label'), text = screen.querySelector('#spin-text');
-    var vinyl = screen.querySelector('#vinyl'), cfg = (window.SITE && window.SITE.lastfm) || {}, run = spinRun = { dead: false };
-    function show(state, l, t) {
-      label.textContent = l || ''; text.textContent = t || '';
-      var on = state === 'playing';
-      box.hidden = state === 'idle';
-      box.classList.toggle('on', on);
-      world.classList.toggle('playing', on);
-      if (vinyl) vinyl.classList.toggle('paused', state === 'idle');
-    }
-    if (!cfg.user || !cfg.key) { show('unset', 'Now spinning', '[ADD: last.fm username and API key in js/config.js]'); return; }
-    function load() {
-      fetch('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&limit=1&format=json&user=' +
-        encodeURIComponent(cfg.user) + '&api_key=' + encodeURIComponent(cfg.key)).then(function (r) { return r.json(); }).then(function (j) {
-        if (run.dead) return;
-        var tr = j && j.recenttracks && j.recenttracks.track; if (tr && tr.length) tr = tr[0];
-        if (tr && tr.name && tr['@attr'] && tr['@attr'].nowplaying === 'true') show('playing', 'Now spinning', (tr.artist && (tr.artist['#text'] || tr.artist.name) || '') + ' – ' + tr.name);
-        else show('idle');
-      }).catch(function () { if (!run.dead) show('idle'); });
-    }
-    load();
-    spinTimer = setInterval(function () { if (!document.hidden) load(); }, 30000);
-  }
+  /* Now spinning (Home, Records): a fixed record, the same as js/home.js on the desktop, so the record player always plays. */
+  function stopSpin() {}
+  function nowSpinning(world) { if (screen.querySelector('#spin')) world.classList.add('playing'); }
 
   var start = new URLSearchParams(location.search).get('p') || 'index.html';
   history.replaceState({ p: start }, '', location.search || '?p=index.html');

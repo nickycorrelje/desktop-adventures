@@ -155,7 +155,7 @@ START = dict(
 )
 start_stage = stage('world-start.png',
   'Pixel-art Utrecht: a climbing hall on the left, my canal house on the right and the Dom tower. A canal with a bridge at the bottom leads to my work.',
-  sign('KLIMHAL', 19.4, 34.2) + pill('Enter →', 'room-klimhal.html', 24, 55.8) + pill('Enter →', 'room-home.html', 69.1, 58)
+  sign('CLIMBING GYM', 19.4, 34.2) + pill('Enter →', 'room-klimhal.html', 24, 55.8) + pill('Enter →', 'room-home.html', 69.1, 58)
   + '<span class="pill soon" style="left:87.2%;top:61%;background:var(--cream);color:var(--ink);border:2px solid var(--ink);border-style:solid">Utrecht based</span>'
   + pill('Go to work ↓', 'work.html?from=utrecht', 50, 88)
   # The red dog peeks out of a window of my house now and then, first bottom left, then top right (.peek in site.css).
