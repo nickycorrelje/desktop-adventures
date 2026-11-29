@@ -8,7 +8,7 @@ A pixel-art portfolio you can walk through. Plain HTML, CSS and JS, no build ste
 - `room-home.html` and `room-klimhal.html` are built: green dots and tiles (3 x 3 visible, the rest scrolls).
 - `room-ikea.html`, `room-adidas.html` and `room-swifty.html` are case rooms: art from the design system (Nicky removed), a quest log in the side panel, one green dot per field. Their texts are the `CASES` list in `tools/build.py`.
 - `room-case.html` (McLaren, no art yet) and `room-pledge.html` are still placeholders.
-- `about-list.html` and `work-list.html` are the list views (the quick version): the map / list switch at the right of the menu flips between world and list. They use the same texts as the rooms. `room-ikea.html#case-2` opens IKEA on its second case.
+- `work-list.html` and `about-list.html` are the list views (the quick version): the map / list switch at the right of the menu flips between world and list. In the list view the cases come first (the switch always lands on `work-list.html`, Work sits before About in the menu), then the personal side. Each case row opens a case page to read (`case-ikea-1.html`, `case-swifty.html`, …) with the same texts as the quest log, and a button into its room. `room-ikea.html#case-2` opens IKEA on its second case.
 - `about.html` and `project.html` are temporary redirects.
 - `mobile.html` is the mobile prototype (http://localhost:8000/mobile.html). It loads the real pages and shows them in a phone layout: tap to walk, a bottom sheet for the side panel, rooms fit the width with their panel below. On a desktop screen it sits in a phone frame. The build does not touch it.
 

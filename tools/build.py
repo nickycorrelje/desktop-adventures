@@ -85,10 +85,13 @@ LIST_PAGE = {'About': 'about-list.html', 'Work': 'work-list.html'}
 def nav(active, view='world'):
     """Menu (About / Work) plus the map / list switch on the right. In the list view the menu stays in the list view."""
     pages = LIST_PAGE if view == 'list' else WORLD_PAGE
-    items = ''.join(f'<a href="{pages[l]}"{" class=on aria-current=page" if l == active else ""}>{l}</a>' for l in ('About', 'Work'))
+    # In the list view the cases come first: Work before About, and the list switch always lands on the work list.
+    order = ('Work', 'About') if view == 'list' else ('About', 'Work')
+    items = ''.join(f'<a href="{pages[l]}"{" class=on aria-current=page" if l == active else ""}>{l}</a>' for l in order)
+    list_href = LIST_PAGE[active] if view == 'list' else LIST_PAGE['Work']
     switch = (f'<span class="views" role="group" aria-label="View">'
               f'<a href="{WORLD_PAGE[active]}" aria-label="World view" title="World view"{" class=on aria-current=page" if view == "world" else ""}>{ICON_WORLD}</a>'
-              f'<a href="{LIST_PAGE[active]}" aria-label="List view" title="List view"{" class=on aria-current=page" if view == "list" else ""}>{ICON_LIST}</a></span>')
+              f'<a href="{list_href}" aria-label="List view" title="List view"{" class=on aria-current=page" if view == "list" else ""}>{ICON_LIST}</a></span>')
     return f'<nav class="menu" aria-label="Main">{items}{switch}</nav>'
 
 def window(title, active, stage, aside, fit=False, view='world'):
@@ -262,7 +265,7 @@ CASES = {
     # Names, one-liners and role tags for the list view come from the concepts canvas (WorkList).
     projects=[dict(kicker='[WRITE: kind of project]', name=name, role='Sr. Product UX Designer', company='IKEA', year='[YEAR]',
                    text=dict(brief='[WRITE: the brief]', goal='[WRITE: the goal]', process='[WRITE: the process]', challenge='[WRITE: what made it hard]'),
-                   line=line, tags=tags, org='IKEA', featured=(i == 0), draft=(i > 0),
+                   line=line, tags=tags, org='IKEA', draft=(i > 0),
                    avatar=avatar, quote=QUOTE, quote_name=QUOTE_NAME)
               for i, (name, line, tags, avatar) in enumerate([
                   ('Sofa (self)repair', 'Linked to my studies in climate psychology and behaviour. [WRITE 1 SENTENCE: the problem and what happened.]', ['Behaviour design'], 'avatar-ikea-sofa.png'),
@@ -283,10 +286,10 @@ CASES = {
     window='adidas store', back='work.html?from=adidas', img='room-adidas.png', w=320, h=224,
     alt='Pixel-art sneaker store: a wall of sneakers, clothes racks, a table with shoes, a shop assistant at the counter and a big plant.',
     bubble='Welcome to the sneaker store! Click the green dots to read about this project.',
-    kicker='[WRITE: kind of project]', name='B2B store experience',
+    kicker='[WRITE: kind of project]', name='B2B selling platform',
     role='[WRITE: role]', company='[WRITE: company]', year='2018',
     text=dict(brief='[WRITE: the brief]', goal='[WRITE: the goal]', process='[WRITE: the process]', challenge='[WRITE: what made it hard]'),
-    line='[WRITE 1 SENTENCE: the B2B project, with the sales rep in the store as the audience.]', tags=['UX design'], org='adidas',
+    line='Redesigning adidas&#39; B2B platform, so market representatives can shop for their stores as if they shop for themselves', tags=['Product design'], org='adidas',
     avatar='avatar-adidas.png',
     hot=dict(brief=(34.4, 32.6), goal=(48.8, 55.8), role=(83.1, 55.4), process=(17.5, 67.9), challenge=(79.7, 34.4), result=(90.6, 88.0)),
     world=dict(spawns={'default': [148, 176, 'up']},
@@ -299,7 +302,7 @@ CASES = {
     kicker='New app', name='Swifty',
     role='UX Designer', company='Media.Monks', year='2020',
     line='A bar app to order food and drinks, with loyalty points to collect and spend. Built from scratch in six weeks.',
-    tags=['UX design', 'User journeys', 'Design system', 'Prototyping'], org='Heineken · Media.Monks', client='Heineken',
+    tags=['Product design'], org='Heineken · Media.Monks', client='Heineken',
     text=dict(brief='An app that lets customers order food and drinks at the bar, with a loyalty system.', goal='[WRITE: the goal]',
               process='[WRITE: the process]', challenge='[WRITE: what made it hard]'),
     # The table by the door is gone (it was in the way out); its phone now lies by the table on the right.
@@ -384,48 +387,85 @@ for key, c in CASES.items():
 
 # ---------------------------------------------------------------- List views (About / Work)
 # The quick version of the game, for people who would rather read than walk: from the concepts canvas (AboutList, WorkList).
-# Every row opens its room. Texts come from the same lists as the rooms (and so from the Excel sheet).
+# In the list view the cases come first (the Work list), then the personal side (the About list).
+# A case row opens a case page (case-<id>.html) to read, not a room. Texts come from the same lists as the rooms (and so from the Excel sheet).
 TINTS = ['var(--green-tint)', 'var(--peach)', 'var(--rose)', 'var(--sky)']
-def tag(t, bg='var(--green-tint)'):
+TAG_BG = {'Behaviour design': 'var(--peach)'}   # every other role pill is green
+def tag(t, bg=None):
+    bg = bg or TAG_BG.get(t, 'var(--green-tint)')
     return f'<span class="tag" style="background:{bg}">{t}</span>'
 def section(title, inner):
     return f'<section class="list-sec"><div class="list-head"><h2>{title}</h2></div>{inner}</section>'
+def intro(title, text):
+    """A short, plain intro at the top of a list page: a heading and a line, no speech bubble."""
+    return f'<div class="list-intro"><h2>{title}</h2><p>{text}</p></div>'
 
 about_rows = ''.join(
-    f'<a class="row item" href="room-home.html"><span class="ico" style="background:{TINTS[i % 4]}"><img src="assets/icon-{ic}.png" alt=""></span>'
-    f'<span class="txt"><strong>{l}</strong><span>{t}</span></span></a>' for i, (k, l, ic, hs, t) in enumerate(home_items))
-klim_row = (f'<a class="row place" href="room-klimhal.html"><span class="name"><strong>Climbing at the Klimhal</strong><span>Utrecht</span></span>'
+    f'<div class="row item"><span class="ico" style="background:{TINTS[i % 4]}"><img src="assets/icon-{ic}.png" alt=""></span>'
+    f'<span class="txt"><strong>{l}</strong><span>{t}</span></span></div>' for i, (k, l, ic, hs, t) in enumerate(home_items))
+klim_row = (f'<div class="row place"><span class="name"><strong>Climbing at the Klimhal</strong><span>Utrecht</span></span>'
             f'<span class="line">{tx("list.klimhal", "[WRITE 1–2 SENTENCES: what you like about climbing, and who you climb with.]")}</span>'
-            f'<span class="tags">{"".join(tag(l, "var(--peach)") for k, l, ic, hs, t in klim_items)}</span><span class="go">Open room →</span></a>')
-about_body = (f'<p class="list-intro">{tx("list.about.intro", "Hi! By day I&#39;m a Sr. Product UX Designer at IKEA. Alongside that I&#39;m studying climate psychology and behaviour. This is the quick version of who I am off the clock. Prefer to explore? Switch back to my home with the map icon.")}</p>'
-              + section('Off the clock', f'<div class="items">{about_rows}</div>')
+            f'<span class="tags">{"".join(tag(l, "var(--peach)") for k, l, ic, hs, t in klim_items)}</span></div>')
+about_body = (intro(tx('list.about.title', 'Off the clock'),
+                    tx('list.about.intro', 'By day I&#39;m a Sr. Product UX Designer at IKEA. Alongside that I study climate psychology and behaviour. This is who I am outside of work.'))
+              + section('At home', f'<div class="items">{about_rows}</div>')
               + section('Out and about', f'<div class="rows">{klim_row}</div>'))
-open('../about-list.html', 'w').write(page('About', window('Home sweet home · list view', 'About', about_body, '', view='list')))
+open('../about-list.html', 'w').write(page('About', window('About · list view', 'About', about_body, '', view='list')))
 
-def case_row(href, year, name, org, line, tags, featured=False, draft=False):
-    feat = ' <span class="tag" style="background:var(--focus)">Featured</span>' if featured else ''
-    return (f'<a class="row case{" draft" if draft else ""}" href="{href}"><span class="year">{year}</span>'
-            f'<span class="name"><strong>{name}{feat}</strong><span>{org}</span></span><span class="line">{line}</span>'
-            f'<span class="tags">{"".join(tag(t) for t in tags)}</span><span class="go">Open room →</span></a>')
+# Every case in the list, in order: (page id, the project with its texts, the room it lives in).
+# McLaren and the Climate Pledge have no room yet, so their page only has the one-liner.
+def stub_case(name, org, year, line_key, line, room):
+    return dict(kicker='', name=name, org=org, company=org, role='', year=year, line=tx(line_key, line), tags=['UX design'],
+                text={}, draft=False, quote='', images='', room=room)
+LIST_CASES = ([(f'ikea-{n}', dict(pr, room=f'room-ikea.html#case-{n}'), 'At IKEA') for n, pr in enumerate(project_texts('ikea', CASES['ikea']), 1)]
+              + [('pledge', stub_case('The Climate Pledge', 'Amazon · Media.Monks', '2021', 'list.pledge',
+                                      'Getting as many brands as possible to reach their climate goals ten years ahead of the Paris goals.', 'room-pledge.html'), 'Before IKEA'),
+                 ('swifty', dict(project_texts('swifty', CASES['swifty'])[0], room='room-swifty.html'), 'Before IKEA'),
+                 ('mclaren', stub_case('Platform redesign', 'McLaren · Media.Monks', '2019', 'list.mclaren',
+                                       'Redesigning cars.mclaren.com for both visitors and CMS authors.', 'room-case.html'), 'Before IKEA'),
+                 ('adidas', dict(project_texts('adidas', CASES['adidas'])[0], room='room-adidas.html'), 'Before IKEA')])
+
+def case_row(href, pr):
+    return (f'<a class="row case{" draft" if pr.get("draft") else ""}" href="{href}"><span class="year">{pr["year"]}</span>'
+            f'<span class="name"><strong>{pr["name"]}</strong><span>{pr["org"]}</span></span><span class="line">{pr["line"]}</span>'
+            f'<span class="tags">{"".join(tag(t) for t in pr["tags"])}</span><span class="go">Read case →</span></a>')
 COLS = '<div class="cols" aria-hidden="true"><span class="year">Year</span><span class="name">Case</span><span class="line">In one line</span><span class="tags">My role</span><span class="go"></span></div>'
-ikea_rows = ''.join(case_row(f'room-ikea.html#case-{n}', pr['year'], pr['name'], pr['org'], pr['line'], pr['tags'], pr['featured'], pr['draft'])
-                    for n, pr in enumerate(project_texts('ikea', CASES['ikea']), 1))
-def single(key):
-    pr = project_texts(key, CASES[key])[0]
-    return case_row(f'room-{key}.html', pr['year'], pr['name'], pr['org'], pr['line'], pr['tags'])
-before = (case_row('room-pledge.html', '2021', 'The Climate Pledge', 'Climate Pledge',
-                   tx('list.pledge', 'Getting as many brands as possible to reach their climate goals ten years ahead of the Paris goals.'), ['UX design'])
-          + single('swifty')
-          + case_row('room-case.html', '2019', 'McLaren platform redesign', 'McLaren',
-                     tx('list.mclaren', 'Redesigning cars.mclaren.com for both visitors and CMS authors.'), ['UX design'])
-          + single('adidas'))
+def rows_for(group):
+    return f'<div class="rows">{COLS}' + ''.join(case_row(f'case-{cid}.html', pr) for cid, pr, g in LIST_CASES if g == group) + '</div>'
 skill_rows = ''.join(f'<div class="skill"><span class="ico" style="background:{bg}"><img src="assets/icon-{ic}.png" alt=""></span><span><strong>{t}</strong><small>{d}</small></span></div>'
                      for ic, bg, t, d in skills)
-work_body = (f'<p class="list-intro">{tx("list.work.intro", "The quick version of my work, newest first. Every row opens its room in the game, if you would like the full story. Prefer to explore? Switch back to the world with the map icon.")}</p>'
-             + section('At IKEA', f'<div class="rows">{COLS}{ikea_rows}</div>')
-             + section('Before IKEA', f'<div class="rows">{COLS}{before}</div>')
+work_body = (intro(tx('list.work.title', 'My work'),
+                   tx('list.work.intro', 'I&#39;m a Sr. Product UX Designer at IKEA, and I use behavioural science to make sustainable choices easier. Here are my cases, newest first. Pick one to read the whole story.'))
+             + section('At IKEA', rows_for('At IKEA'))
+             + section('Before IKEA', rows_for('Before IKEA'))
              + section('In my backpack', f'<div class="skills">{skill_rows}</div>'))
 open('../work-list.html', 'w').write(page('Work', window('Work · list view', 'Work', work_body, '', view='list')))
+
+# Case pages: one readable page per case, for the list view. Same texts as the quest log in the room.
+CASE_FIELDS = [k for k, l in FIELDS if k != 'role']
+for i, (cid, pr, group) in enumerate(LIST_CASES):
+    meta = ''.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in
+                   (('My role', pr.get('role')), ('Company', pr.get('company')), ('Client', pr.get('client')), ('Year', pr.get('year'))) if v)
+    text = dict(pr.get('text', {}))
+    if text: text.setdefault('result', RESULT)
+    body = ''.join(f'<section class="case-sec"><h2>{l}</h2><p>{text[k]}</p></section>' for k, l in FIELDS if k in text)
+    if not body:
+        body = '<section class="case-sec"><p>The full story of this case is still being written. In the meantime, step into the game for a look around.</p></section>'
+    body += case_media(pr.get('images', ''))
+    if pr.get('avatar'): body += quote_card(pr['avatar'], pr.get('quote', ''), pr.get('quote_name', ''))
+    prev_c = LIST_CASES[i - 1] if i else None
+    next_c = LIST_CASES[i + 1] if i + 1 < len(LIST_CASES) else None
+    pager = '<nav class="case-pager" aria-label="More cases">' + (
+        f'<a class="row" href="case-{prev_c[0]}.html"><small>← Previous case</small><strong>{prev_c[1]["name"]}</strong></a>' if prev_c else '<span></span>') + (
+        f'<a class="row next" href="case-{next_c[0]}.html"><small>Next case →</small><strong>{next_c[1]["name"]}</strong></a>' if next_c else '<span></span>') + '</nav>'
+    kicker = f'<span class="case-kicker">{pr["kicker"]}</span>' if pr.get('kicker') else ''
+    article = (f'<article class="case-page"><a class="case-back" href="work-list.html">← All cases</a>'
+               f'<header class="case-head">{kicker}<h1>{pr["name"]}</h1><p class="case-lead">{pr["line"]}</p>'
+               f'<div class="case-tags">{"".join(tag(t) for t in pr["tags"])}</div><dl class="case-meta">{meta}</dl></header>'
+               f'<div class="case-body">{body}</div>'
+               f'<a class="btn case-room" href="{pr["room"]}">Explore this room in the game →</a>{pager}</article>')
+    name_plain = re.sub(r'<[^>]+>', '', html.unescape(pr['name']))
+    open(f'../case-{cid}.html', 'w').write(page(name_plain, window(f'{name_plain} · list view', 'Work', article, '', view='list')))
 
 # ---------------------------------------------------------------- Room placeholders (next step)
 rooms = {'case': ('McLaren showroom', 'work.html?from=mclaren'), 'pledge': ('The Climate Pledge', 'work.html?from=pledge')}

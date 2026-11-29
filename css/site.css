@@ -48,7 +48,32 @@ h1.headline{margin:0;max-width:960px;font-size:52px;line-height:1.12;font-weight
 
 /* List views (About / Work): the quick version of the game */
 .list-body{flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:22px;padding:24px 20px 28px}
-.list-intro{margin:0;max-width:760px;padding:14px 18px;border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:4px 4px 0 var(--ink);font-size:17px;line-height:1.45;font-weight:600}
+.list-intro{max-width:760px;display:flex;flex-direction:column;gap:6px}
+.list-intro h2{margin:0;font-size:30px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+.list-intro p{margin:0;font-size:17px;line-height:1.5;color:var(--ink-2)}
+
+/* Case pages (from the list view): one case to read top to bottom */
+.case-page{width:100%;max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
+.case-back{align-self:flex-start;font-size:15px;font-weight:800;color:var(--green)}
+.case-back:hover{text-decoration:underline;text-underline-offset:4px}
+.case-head{display:flex;flex-direction:column;gap:12px;padding-bottom:20px;border-bottom:2.5px solid var(--ink)}
+.case-kicker{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
+.case-head h1{margin:0;font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+.case-lead{margin:0;font-size:20px;line-height:1.45;font-weight:600;color:var(--ink-2)}
+.case-tags{display:flex;flex-wrap:wrap;gap:6px}
+.case-meta{margin:4px 0 0;display:flex;flex-wrap:wrap;gap:12px 32px}
+.case-meta dt{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.case-meta dd{margin:2px 0 0;font-size:16px;font-weight:700}
+.case-body{display:flex;flex-direction:column;gap:22px}
+.case-sec h2{margin:0 0 6px;font-size:22px;font-weight:800}
+.case-sec p{margin:0;font-size:17px;line-height:1.6;color:var(--ink-2);white-space:pre-line}
+.case-room{align-self:flex-start}
+.case-pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:20px;border-top:2.5px solid var(--ink)}
+.case-pager .row{flex-direction:column;gap:2px}
+.case-pager .row.next{text-align:right}
+.case-pager small{font-size:13px;font-weight:800;color:var(--green)}
+.case-pager strong{font-size:17px}
+@media (max-width:640px){.case-head h1{font-size:30px}.case-pager{grid-template-columns:1fr}}
 .list-sec{display:flex;flex-direction:column;gap:10px}
 .list-head{padding-bottom:6px;border-bottom:2.5px solid var(--ink)}
 .list-head h2{margin:0;font-size:22px;font-weight:800}
