@@ -30,10 +30,13 @@ def read_texts(path='teksten.xlsx'):
         if '.' in key and text: out[key] = text
     return out
 TEXT = read_texts()
+USED = {}   # every text ID this build uses, with the text written in this file (for the Excel sync at the end)
 def tx(key, default):
     """The Excel text for key (HTML-escaped), or the default written in this file."""
+    USED.setdefault(key, default)
     return html.escape(TEXT[key], quote=False) if key in TEXT else default
-EMAIL = TEXT.get('contact.email', 'hello@example.com')
+EMAIL = TEXT.get('contact.email', 'hello@example.com'); USED['contact.email'] = 'hello@example.com'
+USED['contact.linkedin'] = 'https://www.linkedin.com/in/nickycorrelje/'
 # LinkedIn profile. The Excel row contact.linkedin overrides it.
 LINKEDIN = TEXT.get('contact.linkedin', 'https://www.linkedin.com/in/nickycorrelje/')
 # The LinkedIn "in" mark in one colour (LinkedIn allows the logo in black / one colour when it links to a profile).
@@ -636,4 +639,61 @@ for f in glob.glob('../*.html'):
     s = open(f).read()
     s = re.sub(r'(src|href)="((?:assets|css|js)/[^"?]+)(\?v=\w+)?"', lambda m: f'{m.group(1)}="{stamp(m.group(2))}"', s)
     open(f, 'w').write(s)
+# ---------------------------------------------------------------- The Excel sheet (tools/teksten.xlsx)
+# Keeps the sheet in step with the site: labels and "Huidige tekst" updated, new texts get a row, unused rows go
+# (a row you filled in stays, marked as unused). Your column F is never touched. See tools/sheet.py.
+from sheet import sync_sheet
+CASE_GROUP = {'ikea1': 'IKEA · Sofa (self)repair', 'ikea2': 'IKEA · Collections takeover', 'ikea3': 'IKEA · Membership space',
+              'adidas': 'adidas', 'swifty': 'Swifty'}
+CASE_FIELD = {'kicker': ('Soort project', 'Kort label boven de titel, bv. "New app" of "Redesign".'),
+              'name': ('Naam van de case', 'De titel van deze case (op de stip, de knop en boven het Quest log).'),
+              'role': ('Mijn rol: functie', 'Je functie in dit project, bv. "UX Designer".'),
+              'company': ('Mijn rol: bedrijf', 'Het bedrijf of bureau waarvoor je het deed.'),
+              'year': ('Mijn rol: jaar', 'Jaar of periode, bv. "2024" of "2023–2024".'),
+              'client': ('Klant', 'Voor wie het project was.'),
+              'brief': ('The brief', 'De opdracht: wat werd er gevraagd?'), 'goal': ('The goal', 'Het doel: wat moest het opleveren?'),
+              'process': ('The process', 'Het proces: hoe heb je het aangepakt?'), 'challenge': ('The challenge', 'De uitdaging: wat maakte het lastig?'),
+              'result': ('The result', 'Het resultaat: wat heeft het opgeleverd? Staat als laatste in het Quest log.'),
+              'line': ('In één zin (werklijst)', 'De korte omschrijving in de lijstweergave van Work.'),
+              'quote': ('Quote collega', 'Wat een collega over samenwerken met jou zegt. Staat onder de case.'),
+              'quote_name': ('Quote: naam', 'Naam en/of functie van die collega.'),
+              'images': ('Afbeeldingen / gifs', 'Zet de bestanden in assets/cases/. Eén per regel: bestandsnaam | wat het laat zien.')}
+META = {}
+for k, l, *_ in home_items: META[f'home.{k}'] = dict(plek='Home', item=html.unescape(l))
+for k, l, *_ in klim_items: META[f'klimhal.{k}'] = dict(plek='Climbing gym', item=l)
+META['home.mum']['about'] = 'De quote van je ouders bij het schilderij.'
+META['home.cat']['about'] = 'Mojo, je kat.'
+META['home.spinning'] = dict(plek='Home', item='Now spinning', about='De plaat op de platenspeler (bij Records).')
+for k, l in (('home', 'Home'), ('klimhal', 'Climbing gym'), ('utrecht', 'Utrecht based')):
+    META[f'place.{k}'] = dict(plek='Utrecht (kaart)', item=l, about='De tekst op het kaartje onder Places, naast de kaart van Utrecht.')
+for k in ('utrecht', 'home', 'klimhal', 'work', 'ikea', 'adidas', 'swifty'):
+    META[f'bubble.{k}'] = dict(plek='Spraakwolkje')
+META['bubble.klimhal']['item'] = 'Climbing gym'
+META['list.klimhal'] = dict(plek='About (lijst)', item='Climbing gym')
+for k, (l, a) in {'list.about.title': ('Titel', 'De kop boven de lijstweergave van About.'), 'list.about.intro': ('Intro', 'De regel onder die kop.'),
+                  'list.work.title': ('Titel', 'De kop boven de lijstweergave van Work.'), 'list.work.intro': ('Intro', 'De regel onder die kop.'),
+                  'list.pledge': ('Climate Pledge', 'De korte omschrijving in de lijstweergave van Work.'),
+                  'list.mclaren': ('McLaren', 'De korte omschrijving in de lijstweergave van Work.')}.items():
+    META[k] = dict(plek='About (lijst)' if k.startswith('list.about') else 'Work (lijst)', item=l, about=a)
+for pid, g in CASE_GROUP.items():
+    for f, (l, a) in CASE_FIELD.items():
+        if f == 'client' and pid != 'swifty': continue          # only Swifty has a client
+        META[f'case.{pid}.{f}'] = dict(plek=g, item=l, about=a)
+META['colleague.ikea.quote'] = dict(plek='IKEA', item='Quote collega bij de plant', about='De collega bij de plant heeft een eigen stip; dit is haar quote.')
+META['colleague.ikea.name'] = dict(plek='IKEA', item='Quote: naam', about='Haar naam en/of functie. Staat ook op haar stip.')
+AP = 'About this project'
+META.update({'project.button': dict(plek=AP, item='Knop bovenaan', about='De knop terug naar de game.'),
+             'project.title': dict(plek=AP, item='Titel', about='De grote titel. Let op: een tekst hier haalt de "Gouda area"-hover weg.'),
+             'project.lead': dict(plek=AP, item='Subline', about='De regel onder de titel.'),
+             'project.behind.title': dict(plek=AP, item='What drives me: kop', about='De kop van je verhaal.'),
+             'project.behind': dict(plek=AP, item='What drives me', about='Je verhaal. Een lege regel geeft een nieuwe alinea.'),
+             'project.help.title': dict(plek=AP, item='How I can help: kop', about='De kop boven de zes stappen.'),
+             'project.help.intro': dict(plek=AP, item='How I can help: intro', about='De regel boven de zes stappen.'),
+             'project.beliefs.title': dict(plek=AP, item='The next 10 years: kop', about='De kop boven je punten.'),
+             'project.activities.title': dict(plek=AP, item='Types of activities: kop', about='De kop boven de activiteiten.')})
+for i in range(1, 8):
+    META[f'project.help.{i}'] = dict(plek=AP, item=f'Stap {i}', about='Eén stap van How I can help.')
+    META[f'project.belief.{i}'] = dict(plek=AP, item=f'Punt {i}', about='Eén punt van The next 10 years.')
+    META[f'project.activity.{i}'] = dict(plek=AP, item=f'Activiteit {i}', about='Eén label bij Types of activities.')
+print('teksten.xlsx:', sync_sheet('teksten.xlsx', USED, META))
 print('built')
