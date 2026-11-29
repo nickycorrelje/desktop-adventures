@@ -42,6 +42,16 @@ ICON_LINKEDIN = ('<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24
 
 H1 ="I'm Nicky. I combine <span class=\"tip\" tabindex=\"0\" data-tip=\"Currently at IKEA\">design and behavioural science</span> to make sustainable decisions easier."
 
+# Phones go to the mobile version (mobile.html), on the same page: case-adidas.html → mobile.html?p=case-adidas.html.
+# Only small touch screens; desktop stays as it is. Add ?desktop to any address to stay on the desktop version
+# (remembered on that device), ?mobile to go back to being sent to the mobile version.
+TO_MOBILE = ('<script>(function(){var q=location.search,s=window.localStorage;'
+             'try{if(/[?&]desktop\\b/.test(q))s.setItem("da-desktop","1");if(/[?&]mobile\\b/.test(q))s.removeItem("da-desktop");'
+             'if(s.getItem("da-desktop"))return}catch(e){}'
+             'if(!matchMedia("(max-width:600px) and (pointer:coarse)").matches)return;'
+             'var f=location.pathname.split("/").pop()||"index.html";'
+             'location.replace("mobile.html?p="+encodeURIComponent(f+q.replace(/[?&](desktop|mobile)\\b/g,"").replace(/^&/,"?")+location.hash))})()</script>')
+
 def page(title, body, world=None):
     wd = f'<script type="application/json" id="world-data">{json.dumps(world)}</script>\n' if world else ''
     scripts = wd + '<script src="js/game.js"></script>\n<script src="js/config.js"></script>\n<script src="js/home.js"></script>\n<script src="js/tip.js"></script>\n<script src="js/router.js"></script>'
@@ -50,6 +60,7 @@ def page(title, body, world=None):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{TO_MOBILE}
 <title>{html.escape(title)} – Nicky's Desktop Adventures</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Catamaran:wght@400;600;700;800&display=swap" rel="stylesheet">
