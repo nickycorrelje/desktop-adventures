@@ -70,7 +70,7 @@ def page(title, body, world=None):
 <div class="page"><div class="wrap">
 <header class="site-header">
 <a class="logo" href="index.html"><img src="assets/head.png" alt="">Nicky Correljé</a>
-<a class="btn" href="index.html">About this project</a>
+<a class="btn" href="project.html">About this project</a>
 </header>
 <h1 class="headline">{H1}</h1>
 {body}
@@ -95,14 +95,16 @@ LIST_PAGE = {'About': 'about-list.html', 'Work': 'work-list.html'}
 
 def nav(active, view='world'):
     """Menu (About / Work) plus the map / list switch on the right. In the list view the menu stays in the list view."""
+    # active=None: a page outside the two worlds (About this project). Nothing in the menu is lit up and the
+    # switch leads to the start of each view: Utrecht for the world, the work list for the list.
     pages = LIST_PAGE if view == 'list' else WORLD_PAGE
     # In the list view the cases come first: Work before About, and the list switch always lands on the work list.
     order = ('Work', 'About') if view == 'list' else ('About', 'Work')
     items = ''.join(f'<a href="{pages[l]}"{" class=on aria-current=page" if l == active else ""}>{l}</a>' for l in order)
-    list_href = LIST_PAGE[active] if view == 'list' else LIST_PAGE['Work']
+    list_href = LIST_PAGE[active] if view == 'list' and active else LIST_PAGE['Work']
     switch = (f'<span class="views" role="group" aria-label="View">'
-              f'<a href="{WORLD_PAGE[active]}" aria-label="World view" title="World view"{" class=on aria-current=page" if view == "world" else ""}>{ICON_WORLD}</a>'
-              f'<a href="{list_href}" aria-label="List view" title="List view"{" class=on aria-current=page" if view == "list" else ""}>{ICON_LIST}</a></span>')
+              f'<a href="{WORLD_PAGE.get(active, "index.html")}" aria-label="World view" title="World view"{" class=on aria-current=page" if view == "world" and active else ""}>{ICON_WORLD}</a>'
+              f'<a href="{list_href}" aria-label="List view" title="List view"{" class=on aria-current=page" if view == "list" and active else ""}>{ICON_LIST}</a></span>')
     return f'<nav class="menu" aria-label="Main">{items}{switch}</nav>'
 
 def window(title, active, stage, aside, fit=False, view='world'):
@@ -478,12 +480,121 @@ for i, (cid, pr, group) in enumerate(LIST_CASES):
     name_plain = re.sub(r'<[^>]+>', '', html.unescape(pr['name']))
     open(f'../case-{cid}.html', 'w').write(page(name_plain, window(f'{name_plain} · list view', 'Work', article, '', view='list')))
 
+# ---------------------------------------------------------------- About this project (project.html)
+# The "About this project" button in the header. A page of its own, outside the game: no game window, no menu.
+# Started from board "9 · About this project" in the Claude Design canvas.
+# Texts: Excel IDs project.*. Styles: the .ap-* rules in css/site.css.
+def ap_row(when, what, sub, first=False):
+    return (f'<div class="ap-row{" first" if first else ""}"><span class="ap-when">{when}</span>'
+            f'<span><strong>{what}</strong><small>{sub}</small></span></div>')
+AP_JOBS = [('2022 – now', 'IKEA', 'Sr. Product UX Designer'), ('2018 – 2022', 'Media.Monks', 'Sr. UX Designer'),
+           ('2017 – 2018', 'Code d&#39;Azur', 'UX Designer'), ('2013 – 2016', 'Kaliber', 'UX Designer')]
+AP_STUDY = [('2025 – now', 'Climate Psychology &amp; Behaviour', 'Master&#39;s programme, Hogeschool van Amsterdam'),
+            ('2021', 'Basics of Journalism', 'Post-bachelor course, Hogeschool Utrecht'),
+            ('2017', 'Hyper Island', 'Experience design course'),
+            ('2013', 'Communication &amp; Multimedia Design', 'BSc, graduated in Interactive Storytelling')]
+AP_BRANDS = ['MCLAREN', 'ADIDAS', 'IKEA', 'HEINEKEN', 'CLIMATE PLEDGE', 'RIJKSOVERHEID', 'KLM', 'SEAT']
+# Types of activities, under the brands. Excel IDs project.activities.title and project.activity.1 … 7.
+AP_ACTIVITIES = ['Interviews, benchmarks, audits', 'Workshop facilitation', 'App/web design', 'Voice interactions', 'Journey mapping', 'Product design', 'Behavioural design']
+
+# The title: "cheese valley" shows "Gouda area" on hover (the .tip from the site's headline, js/tip.js).
+# An Excel text for project.title replaces the whole title, without the hover.
+AP_TITLE = '90&#39;s kid, born in <span class="tip" tabindex="0" data-tip="Gouda area">cheese valley</span>, happiest in the mountains.'
+
+AP_DRIVES = ("Over the last decade, I've seen digital and design change. I fell in love with the craft, creativity and solving problems. "
+             "With AI looming around every corner and everyone becoming a maker, it also felt like a part of design diminished.\n\n"
+             "It led me to rethink what design is for me, and how I'd like the coming 10 years of my career to shape up. "
+             "Turns out, I like brains. 🧠 I like to unravel thoughts, behaviour, motivations and barriers, to understand and observe, "
+             "and with that, to go back to the root of design: understanding people.\n\n"
+             "And where better to apply it than on the biggest crisis humanity currently faces? In 2025 I started the applied master "
+             "Climate Psychology and Behaviour, to learn and reposition myself as a designer and as a human.")
+def ap_story():
+    text = tx('project.behind', html.escape(AP_DRIVES, quote=False).replace("'", '&#39;'))
+    return f'<section class="ap-sec ap-story"><h2>{tx("project.behind.title", "What drives me")}</h2><p>{text}</p></section>'
+
+# How I can help: the six steps of a behavioural project, as a trail. Excel IDs project.help.intro and project.help.1 … 6.
+AP_HELP = [('spool', 'Break down your challenges into focused behavioural projects'),
+           ('plant', 'Desk and field research (conducting interviews)'),
+           ('sneaker', 'Map the behavioural factors that keep people from the desired behaviour'),
+           ('headphones', 'Facilitate brainstorms to come up with interventions'),
+           ('scissors', 'Turn the intervention ideas into concepts and prototypes'),
+           ('leaf', 'Test and validate the intervention')]
+AP_TINTS = ['var(--green-tint)', 'var(--peach)', 'var(--rose)', 'var(--sky)', 'var(--peach)', 'var(--green-tint)']
+def ap_help():
+    steps = ''.join(
+        f'<li class="ap-step"><span class="ico" style="background:{AP_TINTS[i]}"><img src="assets/icon-{ic}.png" alt=""></span>'
+        f'<span class="ap-step-n">Step {i + 1}</span><span class="ap-step-t">{tx(f"project.help.{i + 1}", t)}</span></li>'
+        for i, (ic, t) in enumerate(AP_HELP))
+    return (f'<section class="ap-sec ap-help"><h2>{tx("project.help.title", "How I can help")}</h2>'
+            f'<p class="ap-sub">{tx("project.help.intro", "As a behavioural designer, I can support you throughout the project.")}</p>'
+            f'<ol class="ap-steps">{steps}</ol></section>')
+
+# The next 10 years: what I believe in. Excel IDs project.beliefs.title and project.belief.1 … project.belief.6.
+AP_BELIEFS = ['AI makes work faster and more efficient. The time we win with AI should be spent on the things that take time: learning and teaching new skills, research, strategy.',
+              'Understanding the depth of people will be a differentiator for designers.',
+              'The sustainable and ethical choices should be the easy ones.',
+              'Curiosity should always be encouraged.',
+              'Creative problem solving will be what attracts the next generation.',
+              'Bring back being whimsical.']
+def ap_beliefs():
+    items = ''.join(f'<li><span class="ap-num">{i + 1:02d}</span><p>{tx(f"project.belief.{i + 1}", b)}</p></li>' for i, b in enumerate(AP_BELIEFS))
+    return f'<section class="ap-sec"><h2>{tx("project.beliefs.title", "The next 10 years")}</h2><ol class="ap-beliefs">{items}</ol></section>'
+
+def project_page():
+    jobs = ''.join(ap_row(*r, first=(i == 0)) for i, r in enumerate(AP_JOBS))
+    study = ''.join(ap_row(*r, first=(i == 0)) for i, r in enumerate(AP_STUDY))
+    brands = ''.join(f'<span class="ap-brand">{b}</span>' for b in AP_BRANDS)
+    acts = ''.join(f'<li>{tx(f"project.activity.{i + 1}", a)}</li>' for i, a in enumerate(AP_ACTIVITIES))
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About this project – Nicky's Desktop Adventures</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Catamaran:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div class="page ap"><div class="wrap">
+<header class="site-header">
+<a class="logo" href="index.html"><img src="assets/head.png" alt="">Nicky Correljé</a>
+<a class="btn ghost" href="index.html">{tx('project.button', 'Explore my world')}</a>
+</header>
+<article class="ap-article">
+<div class="ap-head">
+<h1>{tx('project.title', AP_TITLE)}</h1>
+<p class="ap-lead">{tx('project.lead', 'A designer by chance, a behavioural researcher by choice. At my best with a creative and diverse group of people, a varied day-to-day and complex projects to deep dive into.')}</p>
+</div>
+<img class="ap-hero" src="assets/world-work.png" alt="The pixel-art work world: shops, a bar, an arena and the blue IKEA box with a canal and a bridge">
+{ap_story()}
+{ap_help()}
+{ap_beliefs()}
+<div class="ap-cv">
+<section class="ap-sec"><h2>Experience</h2>{jobs}</section>
+<section class="ap-sec"><h2>Study</h2>{study}</section>
+</div>
+<section class="ap-sec"><h2>Brands I&#39;ve worked with</h2><div class="ap-brands">{brands}</div></section>
+<section class="ap-sec"><h2>{tx('project.activities.title', 'Types of activities')}</h2><ul class="ap-acts">{acts}</ul></section>
+</article>
+<footer class="site-footer">
+<span class="talk">Let's talk.</span>
+<span class="links"><a class="btn" href="mailto:{html.escape(EMAIL)}">Email me</a><a class="btn icon" href="{html.escape(LINKEDIN)}" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn">{ICON_LINKEDIN}</a></span>
+<small>© 2026 Nicky Correljé</small>
+</footer>
+</div></div>
+<script src="js/tip.js"></script>
+</body>
+</html>
+'''
+open('../project.html', 'w').write(project_page())
+
 # ---------------------------------------------------------------- Room placeholders (next step)
 rooms = {'case': ('McLaren showroom', 'work.html?from=mclaren'), 'pledge': ('The Climate Pledge', 'work.html?from=pledge')}
 for key, (name, back) in rooms.items():
     stub = f'<div class="stub"><h2>{name}</h2><p>This room is the next one to be built.</p><a class="btn" href="{back}">↓ Back outside</a></div>'
     open(f'../room-{key}.html', 'w').write(page(name, window(name, 'Work', stub, '')))
-for f, t in (('about.html', 'room-home.html'), ('project.html', 'index.html')):
+for f, t in (('about.html', 'room-home.html'),):
     open(f'../{f}', 'w').write(f'<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url={t}"><a href="{t}">Continue</a>')
 
 # ---------------------------------------------------------------- Cache busting

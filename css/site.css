@@ -305,3 +305,52 @@ a.card:active{translate:0 1px;box-shadow:none}
 .door-wipe{position:absolute;inset:0;z-index:20;background-size:100% 100%;background-repeat:no-repeat;image-rendering:pixelated;pointer-events:none}
 @keyframes enter{from{opacity:.0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.window.enter{animation:none}}
+
+/* About this project (project.html): a page of its own, outside the game. Started from design board "9 · About this project". */
+.btn.ghost{background:var(--cream);color:var(--green)}
+.ap-article{max-width:1080px;display:flex;flex-direction:column;gap:48px}
+.ap-head{display:flex;flex-direction:column;gap:20px}
+.ap-head h1{margin:0;max-width:960px;font-size:52px;line-height:1.12;font-weight:800;letter-spacing:-.02em}
+.ap-head h1 .tip{text-underline-offset:8px}
+.ap-lead{margin:0;max-width:760px;font-size:24px;line-height:1.45;font-weight:600;color:var(--ink-2)}
+.ap-hero{width:100%;max-height:420px;object-fit:cover;object-position:50% 40%;display:block;image-rendering:pixelated;border:2.5px solid var(--ink);border-radius:14px}
+.ap-sec{display:flex;flex-direction:column;gap:12px}
+.ap-sec h2{margin:0 0 4px;font-size:26px;line-height:1.2;font-weight:800}
+.ap-story p{margin:0;max-width:760px;font-size:18px;line-height:1.65;white-space:pre-line}
+.ap-sub{margin:0;max-width:760px;font-size:18px;line-height:1.6;color:var(--ink-2)}
+
+/* How I can help: six steps on a dashed trail, left-aligned. */
+.ap-steps{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:14px;position:relative}
+.ap-steps::before{content:"";position:absolute;left:30px;right:calc((100% - 70px) / 6 - 30px);top:30px;border-top:4px dashed var(--ink-3)}
+.ap-step{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.ap-step .ico{width:60px;height:60px;display:grid;place-items:center;border:2.5px solid var(--ink);border-radius:12px;box-shadow:3px 3px 0 var(--ink)}
+.ap-step .ico img{width:36px;height:36px;image-rendering:pixelated}
+.ap-step-n{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--green)}
+.ap-step-t{font-size:15px;line-height:1.4;font-weight:600}
+@media (max-width:860px){
+  .ap-steps{grid-template-columns:1fr;gap:12px}
+  .ap-steps::before{left:30px;right:auto;top:30px;bottom:30px;border-top:0;border-left:4px dashed var(--ink-3)}
+  .ap-step{display:grid;grid-template-columns:60px 1fr;grid-template-rows:auto auto;column-gap:14px;align-content:center}
+  .ap-step .ico{grid-row:1 / 3}
+  .ap-step-n{align-self:end}
+  .ap-step-t{align-self:start}
+}
+
+/* What I believe: numbered cards. */
+.ap-beliefs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.ap-beliefs li{display:flex;gap:14px;align-items:flex-start;padding:16px 18px;border:2px solid var(--ink);border-radius:12px;background:var(--white)}
+.ap-num{flex:none;font-family:Silkscreen,monospace;font-weight:700;font-size:18px;color:var(--green);line-height:1.5}
+.ap-beliefs p{margin:0;font-size:17px;line-height:1.55}
+
+/* Experience, study and brands. */
+.ap-cv{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:40px;align-items:start}
+.ap-row{display:flex;gap:16px;align-items:baseline;padding:12px 16px;border:2px solid var(--ink);border-radius:12px;background:var(--white)}
+.ap-row.first{border-width:2.5px;box-shadow:3px 3px 0 var(--ink)}
+.ap-when{flex:none;width:110px;font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--green)}
+.ap-row strong{display:block;font-size:17px;font-weight:800}
+.ap-row small{font-size:14px;color:var(--ink-2)}
+.ap-brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.ap-brand{display:flex;align-items:center;justify-content:center;text-align:center;min-height:72px;padding:10px;border:2.5px solid var(--ink);border-radius:4px;background:var(--white);box-shadow:4px 4px 0 var(--ink);font-family:Silkscreen,monospace;font-weight:700;font-size:15px;letter-spacing:.06em}
+.ap-acts{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.ap-acts li{display:inline-flex;align-items:center;min-height:40px;padding:0 18px;border:2px solid var(--ink);border-radius:999px;background:var(--green-tint);font-size:16px;font-weight:700}
+@media (max-width:640px){.ap-head h1{font-size:36px}.ap-lead{font-size:19px}.ap-cv{grid-template-columns:1fr}.ap-when{width:84px}}
